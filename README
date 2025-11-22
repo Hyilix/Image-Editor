@@ -1,0 +1,138 @@
+# Tema 3 - Editor de imagini
+
+Grupa: 315CA
+Nume: Ursescu Sebastian
+
+A command-line application for processing PPM/PGM image formats, supporting both ascii and binary representations.
+
+Available commands:
+
+I. LOAD <file_name>
+
+	Loads the <file_name> image into memory, with support P1-P6 formats. The image file is closed and open again for reading pixels in binary representation.
+	
+	Creates an image with the format, size, rgb_value (if present) and full selection. The matrix for the pixels is dinamically allocated according to the input size.
+
+	The image file is safely closed after the command finished loading, or after loading error.
+
+	Outputs:
+		- "Loaded <file_name>" after a successful load;
+		- "Failed to load <file_name>" if the file is non-existent or the format is not supported.
+
+	After an unsuccessful load, the image will be reset.
+
+II. SELECT ALL / <x1> <y1> <x2> <y2>
+
+	Change the current selection of the image (if possible) to [<x1>, <x2>) and [<y1>, <y2>), or to its entirety if ALL is present.
+
+	<x1> < <x2> or <y1> < <y2> is not necessary at input. The command will handle each case and will assure that <x1> < <x2> or <y1> < <y2>.
+
+	All future commands will be applied upon the new selection.
+
+	The command assures that the input given is valid before execution.
+
+	Outputs:
+		- "Invalid command" if the arguments are invalid;
+		- "No image loaded" if no image has been loaded into memory;
+		- "Invalid set of coordinates" if the selection is outside the image matrix or <x1> = <x2> or <y1> = <y2>;
+		- "Selected ALL / <x1> <y1> <x2> <y2> " after a successful selection.
+
+	The image selection will not modify after an unsuccessful selection.
+
+III. HISTOGRAM <stars> <bins>
+
+	Creates and prints to stdout (ascii) the histogram using a maximum of <stars> stars and <bins> bins.
+	Only black and white images are supported.
+
+	<bins> must be a power of 2 inside [2, 256].
+
+	The histogram is first created for each pixel value, then grouped and added together to form <bins> bins.
+
+	The number of stars is calculated using the formula: (current_frequency / maximum_frequency) * <stars>; rounded down.
+
+	HISTOGRAM is not affected by the image selection. It will calculate for the entire image.
+
+	The command assures that the input given is valid before execution.
+
+	Outputs:
+		- "Invalid command" if the arguments are invalid;
+		- "No image loade" if no image has been loaded into memory;
+		- "Black and white image needed" if the image is color;
+		- The histogram, if successful.
+
+IV. EQUALIZE
+
+	Post-processing method of contrast adjustment using the image's histogram. Usually, the global contrast is increased.
+
+	Utilizes the frequency of each pixel to adjust the contrast, resulting in an even histogram.
+
+	Outputs:
+		- "No image loaded" if no image has been loaded into memory;
+		- "Black and white image needed" if the image is color;
+		- "Equalize done" after a successful equalization.
+
+
+V. ROTATE <angle>
+
+	Rotate the current selection of the image by <angle>. Can only be performed on the entire image or on a square selection.
+
+	<angle> can only be a multiple of 90. Supports negative rotation angles, which are converted into pozitive numbers using the formula: true_angle = (<angle> + 360) % 360.
+
+	The command assures that the input given is valid before execution.
+
+	Outputs:
+		- "Unsupported image angle" if the angle is not a multiple of 90;
+		- "No image loaded" if no image has been loaded into memory;
+		- "Rotated <angle>" after a successful rotation.
+
+VI. CROP
+
+	Crops the current selection of the image and updates the new selection and size.
+
+	Every other command is applied to the cropped image.
+
+	Outputs:
+		- "No image loaded" if no image has been loaded into memory;
+		- "Image cropped" after a successful crop.
+
+VII. APPLY <filter>
+
+	Applies a filter to a selection of a colored image.
+
+	Currently supported filters:
+		- EDGE
+		- SHARPEN
+		- BLUR
+		- GAUSSIAN_BLUR
+
+	Each channel of a pixel is calculated using operations with a 3x3 kernel representative of each filtes. Border pixels remain intact.
+
+	The command assures pixel clamping and rounding to nearest integer.
+
+	The 'get_kernel_matrix' function allows for easiness regarding modifying or adding new kernels for more filters.
+
+	Outputs:
+		- "No image loaded" if no image has been loaded into memory;
+		- "Invalid command" if the argument is invalid;
+		- "APPLY parameter invalid" if the filter is unknown;
+		- "Easy, Charlie Chaplin" if the image is black and white;
+		- "Apply <filter> done" after successfully applying a filter.
+
+VIII. SAVE <file_name> [ascii]
+
+	Saves the current image to <file_name>. If [ascii] is present, the image is saved using the ASCII format. Else, it's saved using binary format.
+
+	Image remains loaded after each save attempt.
+
+	The command correctly converts the image format acording to the saving format (ascii / binary).
+
+	Outputs:
+		- "No image loaded" if no image has been loaded into memory;
+		- "Saved <file_name>" after a successful save.
+
+IX. EXIT
+
+	Closes the programm gracefully, ensuring no memory leaks.
+
+	Outputs:
+		- "No image loaded" if no image has been loaded into memory;
